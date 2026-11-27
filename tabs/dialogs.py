@@ -1,3 +1,5 @@
+#dialogs.py
+
 import os
 import re
 import uuid
@@ -152,97 +154,325 @@ class DateRangeDialog(QDialog):
         return self.start_date.date().toString("yyyy-MM-dd"), self.end_date.date().toString("yyyy-MM-dd")
 
 class CustomToast(QDialog):
-    # Добавили параметр is_modern=False
-    def __init__(self, task_info, theme_palette, is_modern=False, on_click_callback=None, parent=None):
+    """
+    Уведомление о просроченной задаче.
+
+    Коды результатов сохраняются:
+        0 — закрыть уведомление / отключить звук
+        1 — взять в работу
+        3 — открыть перенос
+        4 — отложить на 1 час
+    """
+
+    def __init__(
+        self,
+        task_info,
+        theme_palette,
+        is_modern=False,
+        on_click_callback=None,
+        parent=None,
+    ):
         super().__init__(parent)
+
         self.is_modern = is_modern
         self.on_click_callback = on_click_callback
-        self.setWindowFlags(Qt.WindowType.FramelessWindowHint | Qt.WindowType.WindowStaysOnTopHint | Qt.WindowType.Tool)
-        self.setAttribute(Qt.WidgetAttribute.WA_TranslucentBackground)
-        self.resize(420, 180)
         self.theme_palette = theme_palette
+
+        self.setWindowFlags(
+            Qt.WindowType.FramelessWindowHint
+            | Qt.WindowType.WindowStaysOnTopHint
+            | Qt.WindowType.Tool
+        )
+        self.setAttribute(Qt.WidgetAttribute.WA_TranslucentBackground)
+
+        self.resize(450, 245)
+
         self.setup_ui(task_info)
         self.position_widget()
-        
+
+        # =====================================================
+        # АНИМАЦИЯ ПОЯВЛЕНИЯ
+        # =====================================================
         self.setWindowOpacity(0.0)
-        self.anim = QPropertyAnimation(self, b"windowOpacity")
-        self.anim.setDuration(400)
+
+        self.anim = QPropertyAnimation(
+            self,
+            b"windowOpacity",
+        )
+        self.anim.setDuration(350)
         self.anim.setStartValue(0.0)
         self.anim.setEndValue(1.0)
-        self.anim.setEasingCurve(QEasingCurve.Type.InOutQuad)
+        self.anim.setEasingCurve(
+            QEasingCurve.Type.OutCubic
+        )
         self.anim.start()
-        
-        QTimer.singleShot(15 * 60 * 1000, self.reject)
+
+        # Автоматически закрыть через 15 минут.
+        QTimer.singleShot(
+            15 * 60 * 1000,
+            self.reject,
+        )
 
     def setup_ui(self, task_info):
-        self.main_frame = QFrame(self)
-        self.main_frame.setGeometry(10, 10, self.width() - 20, self.height() - 20)
-        
         pal = self.theme_palette
-        
-        # === ДИНАМИЧЕСКИЙ ДИЗАЙН ===
-        if self.is_modern:
-            # СОВРЕМЕННЫЙ: плоский, скругленный, залитый фон
-            self.main_frame.setStyleSheet(f"""
-                QFrame {{ background-color: {pal['menu_bg']}; border: 2px solid {pal['expired']}; border-radius: 12px; }}
-                QLabel {{ color: {pal['menu_fg']}; border: none; background: transparent; }}
-                QPushButton {{ background-color: {pal['cal_comp_bg']}; color: {pal['menu_fg']}; border: 1px solid {pal['version']}; border-radius: 8px; padding: 8px; font-weight: bold; font-family: 'Segoe UI'; }}
-                QPushButton:hover {{ background-color: {pal['menu_sel']}; border-color: {pal['in_progress']}; color: {pal['in_progress']}; }}
-            """)
-        else:
-            # КЛАССИКА: эффект полупрозрачного затемненного стекла
-            bg_hex = pal['menu_bg']
-            try:
-                # Извлекаем RGB для прозрачности (rgba)
-                r, g, b = tuple(int(bg_hex.lstrip('#')[i:i+2], 16) for i in (0, 2, 4))
-                bg_rgba = f"rgba({r}, {g}, {b}, 0.9)"
-            except:
-                bg_rgba = "rgba(30, 30, 30, 0.9)"
-                
-            self.main_frame.setStyleSheet(f"""
-                QFrame {{ background-color: {bg_rgba}; border: 1px solid {pal['expired']}; border-radius: 8px; }}
-                QLabel {{ color: {pal['menu_fg']}; border: none; background: transparent; }}
-                QPushButton {{ background-color: rgba(255, 255, 255, 0.1); color: {pal['menu_fg']}; border: none; border-radius: 6px; padding: 8px; font-weight: bold; font-family: 'Segoe UI'; }}
-                QPushButton:hover {{ background-color: rgba(255, 255, 255, 0.2); border: 1px solid {pal['in_progress']}; }}
-            """)
 
+        # =====================================================
+        # ОСНОВНОЙ ФРЕЙМ
+        # =====================================================
+        self.main_frame = QFrame(self)
+
+        self.main_frame.setGeometry(
+            10,
+            10,
+            self.width() - 20,
+            self.height() - 20,
+        )
+
+        # =====================================================
+        # СТИЛЬ
+        # =====================================================
+        if self.is_modern:
+            self.main_frame.setStyleSheet(
+                f"""
+                QFrame {{
+                    background-color: {pal['menu_bg']};
+                    border: 2px solid {pal['expired']};
+                    border-radius: 20px;
+                }}
+
+                QLabel {{
+                    color: {pal['menu_fg']};
+                    border: none;
+                    background: transparent;
+                }}
+
+                QPushButton {{
+                    background-color: {pal['cal_comp_bg']};
+                    color: {pal['menu_fg']};
+                    border: 1px solid {pal['version']};
+                    border-radius: 8px;
+                    padding: 9px 14px;
+                    font-family: 'Segoe UI';
+                    font-size: 11px;
+                    font-weight: bold;
+                }}
+
+                QPushButton:hover {{
+                    background-color: {pal['menu_sel']};
+                    border-color: {pal['in_progress']};
+                    color: {pal['in_progress']};
+                }}
+                """
+            )
+
+        else:
+            bg_hex = pal['menu_bg']
+
+            try:
+                r, g, b = tuple(
+                    int(
+                        bg_hex.lstrip("#")[i:i + 2],
+                        16,
+                    )
+                    for i in (0, 2, 4)
+                )
+
+                bg_rgba = f"rgba({r}, {g}, {b}, 0.96)"
+
+            except Exception:
+                bg_rgba = "rgba(30, 30, 30, 0.96)"
+
+            self.main_frame.setStyleSheet(
+                f"""
+                QFrame {{
+                    background-color: {bg_rgba};
+                    border: 2px solid {pal['expired']};
+                    border-radius: 20px;
+                }}
+
+                QLabel {{
+                    color: {pal['menu_fg']};
+                    border: none;
+                    background: transparent;
+                }}
+
+                QPushButton {{
+                    background-color: rgba(255, 255, 255, 0.08);
+                    color: {pal['menu_fg']};
+                    border: 1px solid rgba(255, 255, 255, 0.12);
+                    border-radius: 7px;
+                    padding: 9px 14px;
+                    font-family: 'Segoe UI';
+                    font-size: 11px;
+                    font-weight: bold;
+                }}
+
+                QPushButton:hover {{
+                    background-color: rgba(255, 255, 255, 0.16);
+                    border-color: {pal['in_progress']};
+                }}
+                """
+            )
+
+        # =====================================================
+        # ТЕНЬ
+        # =====================================================
         shadow = QGraphicsDropShadowEffect(self)
-        shadow.setBlurRadius(15); shadow.setColor(QColor(0, 0, 0, 180)); shadow.setOffset(0, 4)
+
+        shadow.setBlurRadius(30)
+        shadow.setColor(QColor(0, 0, 0, 210))
+        shadow.setOffset(0, 8)
+
         self.main_frame.setGraphicsEffect(shadow)
 
-        layout = QVBoxLayout(self.main_frame); layout.setContentsMargins(15, 15, 15, 15)
-        
-        header = QLabel("⚠️ ВРЕМЯ ВЫШЛО!")
-        header.setFont(QFont("Segoe UI", 13, QFont.Weight.Bold)); header.setStyleSheet(f"color: {pal['expired']};")
+        # =====================================================
+        # ОСНОВНОЙ LAYOUT
+        # =====================================================
+        layout = QVBoxLayout(self.main_frame)
+        layout.setContentsMargins(20, 18, 20, 16)
+        layout.setSpacing(10)
+
+        # =====================================================
+        # ЗАГОЛОВОК
+        # =====================================================
+        header = QLabel("⚠  СРОК ЗАДАЧИ ИСТЁК")
+        header.setFont(QFont("Segoe UI", 15, QFont.Weight.Bold))
+        header.setStyleSheet(f"color: {pal['expired']}; background: transparent;")
         layout.addWidget(header)
-        
-        msg_label = QLabel(task_info); msg_label.setFont(QFont("Segoe UI", 11)); msg_label.setWordWrap(True)
-        layout.addWidget(msg_label, stretch=1)
-        
-        btn_layout = QHBoxLayout()
-        btn_work = QPushButton("▶ В работу"); btn_work.clicked.connect(lambda: self.handle_action(1))
-        btn_1hour = QPushButton("⏳ +1 час"); btn_1hour.clicked.connect(lambda: self.handle_action(4))
-        btn_reschedule = QPushButton("Перенести"); btn_reschedule.clicked.connect(lambda: self.handle_action(3))
-        btn_close = QPushButton("Закрыть звук"); btn_close.clicked.connect(lambda: self.handle_action(0))
-        
-        for btn in (btn_work, btn_1hour, btn_reschedule, btn_close): btn_layout.addWidget(btn)
-        layout.addLayout(btn_layout)
+
+        # =====================================================
+        # ИНФОРМАЦИЯ О ЗАДАЧЕ
+        # =====================================================
+        client_text, task_text = task_info.split("\n", 1) if "\n" in task_info else ("", task_info)
+        client_value = client_text.replace("Клиент:", "").strip() or "Без клиента"
+        task_value = task_text.replace("Задача:", "").strip() or "Без названия"
+
+        client_label = QLabel(client_value)
+        client_label.setStyleSheet(f"color: {pal['menu_fg']}; background: transparent;")
+        client_label.setFont(QFont("Segoe UI", 12))
+        client_label.setContentsMargins(0, 2, 0, 0)
+
+        task_label = QLabel(task_value)
+        task_label.setStyleSheet(f"color: {pal['history_fg']}; background: transparent;")
+        task_label.setFont(QFont("Segoe UI", 10))
+        task_label.setWordWrap(True)
+        task_label.setContentsMargins(0, 0, 0, 4)
+
+        layout.addWidget(client_label)
+        layout.addWidget(task_label)
+
+        # =====================================================
+        # ОСНОВНЫЕ ДЕЙСТВИЯ
+        # =====================================================
+        primary_layout = QHBoxLayout()
+        primary_layout.setSpacing(7)
+
+        btn_work = QPushButton("▶  В работу")
+        btn_work.setMinimumHeight(40)
+        btn_work.setStyleSheet(
+            f"""
+            QPushButton {{
+                background-color: {pal['success']};
+                color: {pal.get('text_on_accent', '#FFFFFF')};
+                border: none;
+                border-radius: 8px;
+                padding: 9px 14px;
+                font-size: 11px;
+                font-weight: bold;
+            }}
+            QPushButton:hover {{
+                background-color: {pal['in_progress']};
+            }}
+            """
+        )
+        btn_work.clicked.connect(lambda: self.handle_action(1))
+
+        btn_1hour = QPushButton("⏳  +1 час")
+        btn_1hour.setMinimumHeight(40)
+        btn_1hour.clicked.connect(lambda: self.handle_action(4))
+
+        btn_reschedule = QPushButton("↗  Перенести")
+        btn_reschedule.setMinimumHeight(40)
+        btn_reschedule.clicked.connect(lambda: self.handle_action(3))
+
+        primary_layout.addWidget(btn_work, 2)
+        primary_layout.addWidget(btn_1hour, 1)
+        primary_layout.addWidget(btn_reschedule, 1)
+
+        layout.addLayout(primary_layout)
+
+        # =====================================================
+        # ОТКЛЮЧЕНИЕ ЗВУКА
+        # =====================================================
+        secondary_layout = QHBoxLayout()
+        secondary_layout.addStretch()
+
+        btn_close = QPushButton("🔕  Отключить звук")
+        btn_close.setMinimumHeight(30)
+        btn_close.setStyleSheet(
+            f"""
+            QPushButton {{
+                background: transparent;
+                color: {pal['history_fg']};
+                border: none;
+                padding: 5px 8px;
+                font-size: 10px;
+            }}
+            QPushButton:hover {{
+                color: {pal['menu_fg']};
+                background: transparent;
+            }}
+            """
+        )
+        btn_close.clicked.connect(lambda: self.handle_action(0))
+
+        secondary_layout.addWidget(btn_close)
+        layout.addLayout(secondary_layout)
 
     def handle_action(self, result_code):
-        if self.on_click_callback: self.on_click_callback()
+        if self.on_click_callback:
+            self.on_click_callback()
+
         self.close_with_result(result_code)
 
     def position_widget(self):
-        screen = QApplication.screenAt(QCursor.pos()) or QApplication.primaryScreen()
+        screen = (
+            QApplication.screenAt(QCursor.pos())
+            or QApplication.primaryScreen()
+        )
+
         screen_geo = screen.availableGeometry()
-        self.move(screen_geo.x() + screen_geo.width() - self.width() - 15, screen_geo.y() + screen_geo.height() - self.height() - 15)
+
+        self.move(
+            screen_geo.x()
+            + screen_geo.width()
+            - self.width()
+            - 18,
+
+            screen_geo.y()
+            + screen_geo.height()
+            - self.height()
+            - 18,
+        )
 
     def close_with_result(self, result_code):
-        self.anim.setDirection(QPropertyAnimation.Direction.Backward)
-        self.anim.finished.connect(self.reject if result_code == 0 else lambda: self.done(result_code))
+        self.anim.setDirection(
+            QPropertyAnimation.Direction.Backward
+        )
+
+        if result_code == 0:
+            self.anim.finished.connect(self.reject)
+        else:
+            self.anim.finished.connect(
+                lambda: self.done(result_code)
+            )
+
         self.anim.start()
-        
-    def showEvent(self, event): super().showEvent(event); self.raise_(); self.activateWindow()
+
+    def showEvent(self, event):
+        super().showEvent(event)
+        self.raise_()
+        self.activateWindow()
 
 class TemplateEditDialog(QDialog):
     def __init__(self, parent=None, template_data=None):

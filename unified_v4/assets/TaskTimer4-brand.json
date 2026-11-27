@@ -1,0 +1,41 @@
+{
+  "brand": "TaskTimer 4-DEV Copper Violet Fold",
+  "generator": "built-in image_gen",
+  "prompt": "Use case: logo-brand. Asset type: high-resolution master Windows app icon and application brand mark for TaskTimer 4-DEV. Input image 1 is a visual reference only: recreate its distinctive angular folded paper-plane / downward-pointing three-pronged chevron silhouette in a fresh, exceptionally clean production-quality design. Keep very close to the reference composition: a long copper-gold left wing sweeping inward from upper left, sharp violet/lilac right wing sweeping inward from upper right, and a pointed lower central folded facet. Elegant beveled copper and purple metallic surfaces with controlled specular highlights, crisp geometric edges and broad clean facets that remain legible at 16-32 pixels. Center the emblem on a nearly black graphite/plum rounded-square tile with a very thin warm copper rim and restrained purple reflected light. Tile occupies approximately 94 percent of the square canvas with genuinely transparent rounded outer corners. Emblem occupies about 75 percent of the tile, balanced optical margins. Front-facing orthographic icon, no tilted tile, no scene, no extra symbols, no lettering, no text, no watermark. Palette: warm copper/orange-gold upper-left facets, amethyst/violet right and lower facets, dark charcoal tile; coherent with a graphite/copper desktop application and purple Athena assistant. Produce a single square master at the highest native quality/resolution, ideally 2048 by 2048. No contact sheet, no mockup, no small preview collage, no excessive bloom, no blurry edges or tiny engraved details. A finished professional app logo inspired by the supplied small reference, not an enlargement of its low-resolution pixels.",
+  "native_size": [
+    1254,
+    1254
+  ],
+  "ui_logo_size": [
+    512,
+    512
+  ],
+  "ico_sizes": [
+    16,
+    20,
+    24,
+    32,
+    40,
+    48,
+    64,
+    128,
+    256
+  ],
+  "master_sha256": "26207f28237fe642963c504a04a929635fdd1fe0ba17deaebfc9b740ad9da11c",
+  "ui_logo_sha256": "a67a2249474f249b0cdc20e4575225a67d948d053cf67efe296ad9dbf268c73d",
+  "ico_sha256": "c02d02e4b3209dda92ac17cb6c1a8b2f843afcc61edc6cf4351eb4aab69dc535",
+  "ui_marks": [
+    "assets/tasktimer4_mark.png",
+    "logo.png",
+    "visual_analytics_v4/assets/approved_mark.png",
+    "visual_athena_v4/assets/approved_mark.png",
+    "visual_calendar_v4/assets/approved_mark.png",
+    "visual_prototype_v4/assets/approved_mark.png",
+    "visual_settings_v4/assets/approved_mark.png"
+  ],
+  "icons": [
+    "unified_v4/assets/TaskTimer4.ico",
+    "TaskTimer.ico"
+  ],
+  "processing": "Technical downscaling/PNG/ICO export only, via installed Qt image codecs. Original generated master bytes preserved; no upscaling."
+}

@@ -60,16 +60,28 @@ class ArchiveTab(QWidget):
                 fallback = main_date or datetime.now().strftime("%d.%m.%Y")
                 spent_per_date = extract_spent_time_from_history(history_logs, fallback)
 
-                # Формируем список дат для вывода
+                # Формируем список дат завершенных этапов.
+                # completed_dates хранит историю циклов даже тогда,
+                # когда сама задача уже перенесена обратно в "Ожидание".
                 all_completed_dates = set(spent_per_date.keys())
+
                 
-                # Добавляем даты завершения ТОЛЬКО если задача закрыта (отсекаем будущие)
-                if status in ("Успешно", "Выполнено", "Завершено"):
-                    if getattr(task_obj, "completed_dates", None):
-                        for cd in task_obj.completed_dates:
-                            all_completed_dates.add(cd)
-                    elif main_date:
-                        all_completed_dates.add(main_date)
+                
+                completed_dates = getattr(task_obj, "completed_dates", None) or []
+
+                
+
+                for completed_date in completed_dates:
+                    all_completed_dates.add(completed_date)
+
+                # Для окончательно закрытой задачи без completed_dates
+                # используем основной дедлайн как резервную дату.
+                if (
+                    not completed_dates
+                    and status in ("Успешно", "Выполнено", "Завершено")
+                    and main_date
+                ):
+                    all_completed_dates.add(main_date)
                         
                 # Если дат нет (задача в работе, но время еще не списывали) — пропускаем её
                 if not all_completed_dates:
@@ -112,61 +124,67 @@ class ArchiveTab(QWidget):
             log.error(f"Ошибка загрузки архива: {e}")
             
     def apply_theme(self, palette):
-        """Применяет современную цветовую палитру к таблице архива"""
-        bg_main = palette.get('menu_bg', '#1a1a1a')
-        bg_comp = palette.get('cal_comp_bg', '#1a1a1a')
-        bg_input = palette.get('history_bg', '#121212')
-        fg_color = palette.get('menu_fg', '#c0c0c0')
-        fg_input = palette.get('history_fg', '#b3b3b3')
-        sel_color = palette.get('menu_sel', '#331414')
-        border_color = palette.get('version', '#555555')
-        accent_color = palette.get('in_progress', '#3498db')
-        
+        bg = palette.get("menu_bg", "#07111f")
+        panel = palette.get("panel_bg", "#0b1728")
+        input_bg = palette.get("input_bg", "#091522")
+        fg = palette.get("menu_fg", "#eef6ff")
+        muted = palette.get("history_fg", "#7f9ab8")
+        accent = palette.get("in_progress", "#229dff")
+        border = palette.get("border", "#1b3854")
+        sel = palette.get("menu_sel", "#12304d")
+
         self.setStyleSheet(f"""
-            ArchiveTab {{
-                background-color: {bg_main};
-            }}
+            ArchiveTab {{ background:{bg}; }}
+
             QLineEdit {{
-                background-color: {bg_input};
-                color: {fg_input};
-                border: 1px solid {border_color};
-                border-radius: 8px;
-                padding: 10px 12px;
-                font-family: 'Segoe UI';
-                font-size: 13px;
+                background:{input_bg};
+                color:{fg};
+                border:1px solid {border};
+                border-radius:9px;
+                padding:9px 12px;
+                font-size:12px;
             }}
-            QLineEdit:focus {{
-                border: 2px solid {accent_color};
-            }}
+
+            QLineEdit:focus {{ border:1px solid {accent}; }}
+
             QTableWidget {{
-                background-color: {bg_comp};
-                color: {fg_color};
-                gridline-color: rgba(255, 255, 255, 0.05);
-                border: 1px solid {border_color};
-                border-radius: 8px;
-                font-family: 'Segoe UI';
-                font-size: 13px;
-                selection-background-color: {sel_color};
+                background:{panel};
+                color:{fg};
+                border:1px solid {border};
+                border-radius:10px;
+                gridline-color:transparent;
+                selection-background-color:{sel};
+                selection-color:{fg};
+                font-size:12px;
             }}
+
             QHeaderView::section {{
-                background-color: {bg_main};
-                color: {fg_color};
-                padding: 8px;
-                border: none;
-                border-bottom: 2px solid {border_color};
-                font-family: 'Segoe UI';
-                font-weight: bold;
-                font-size: 13px;
+                background:{input_bg};
+                color:{muted};
+                border:none;
+                border-bottom:1px solid {border};
+                padding:9px 8px;
+                font-size:10px;
+                font-weight:bold;
             }}
+
             QTableWidget::item {{
-                padding: 6px;
-                border-bottom: 1px solid rgba(255, 255, 255, 0.03);
+                padding:7px;
+                border-bottom:1px solid {border};
             }}
+
             QTableWidget::item:selected {{
-                background-color: {sel_color};
-                color: {fg_color};
+                background:{sel};
+                color:{fg};
             }}
         """)
+
+        self.table.verticalHeader().setVisible(False)
+        self.table.setAlternatingRowColors(True)
+        self.table.setShowGrid(False)
+        self.table.setWordWrap(False)
+        self.table.setSelectionBehavior(QTableWidget.SelectionBehavior.SelectRows)
+
     
     def show_context_menu(self, pos):
         main_win = self.window()

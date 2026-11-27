@@ -6,11 +6,19 @@ GITHUB_ISSUES_URL = "https://github.com/mrTomny/TaskTimer/issues/new"
 
 import os
 import ctypes
-import winsound
+import sys
+if sys.platform == "win32":
+    import winsound
+else:
+    winsound = None
 import re
 import json
 import urllib.request
+import urllib.error
+import webbrowser
+
 from datetime import datetime, timezone, timedelta
+
 
 from PyQt6.QtCore import Qt, QRect, QPoint, QThread, pyqtSignal, QTimer, QRectF, QSize, QPointF
 from PyQt6.QtGui import QPixmap, QPainter, QColor, QPen, QFont, QFontMetrics, QPolygonF, QPen, QBrush, QPainterPath
@@ -22,39 +30,30 @@ log = logging.getLogger("TaskTimer")
 
 def calculate_dynamic_time(task, tz_offset):
     """
-    Универсальный калькулятор потраченного времени.
-    Возвращает кортеж: (секунды_всего, отформатированная_строка)
+    Совместимый фасад над tabs.time_service.
+
+    Основная логика расчёта времени находится в time_service.py.
+    Старые модули проекта продолжают обращаться к utils.py
+    без изменения своего API.
     """
-    if not task:
-        return 0, "00:00"
+    from tabs.time_service import (
+        calculate_dynamic_time as _service_calculate_dynamic_time
+    )
 
-    base_spent = getattr(task, 'time_spent', 0)
-    total_spent = base_spent
-
-    # Накидываем время только если задача прямо сейчас в работе
-    if getattr(task, "status", "") == "В работе":
-        active_since_str = getattr(task, 'active_since', "")
-        if active_since_str:
-            current_tz = timezone(timedelta(hours=tz_offset))
-            try:
-                start_dt = datetime.strptime(active_since_str, "%Y-%m-%d %H:%M:%S").replace(tzinfo=current_tz)
-                elapsed = int((datetime.now(current_tz) - start_dt).total_seconds())
-                total_spent = base_spent + elapsed
-            except ValueError:
-                pass
-
-    # Красивое форматирование ЧЧ:ММ:СС или ММ:СС
-    h, r = divmod(total_spent, 3600)
-    m, s = divmod(r, 60)
-    spent_str = f"{h:02d}:{m:02d}:{s:02d}" if h > 0 else f"{m:02d}:{s:02d}"
-
-    return total_spent, spent_str
+    return _service_calculate_dynamic_time(task, tz_offset)
 
 def get_app_dir() -> str:
     """Возвращает базовую директорию для хранения логов, БД и настроек программы."""
-    app_dir = os.path.join(os.getenv('APPDATA'), 'TaskTimer')
-    # Сразу гарантируем, что папка существует, чтобы другие модули не падали с ошибкой
-    os.makedirs(app_dir, exist_ok=True) 
+    # --test получает собственный профиль, изолированный от рабочих задач,
+    # настроек, журналов, памяти Хроны и скачанных моделей.
+    # Имя каталога не меняется между тестовыми запусками.
+    import sys
+    from unified_v4.profile_mode import session_active, selected
+    if session_active():
+        spec=selected();app_dir=str(spec.verify());os.makedirs(app_dir,exist_ok=True);return app_dir
+    profile_name = 'TaskTimer_TestSandbox' if '--test' in sys.argv else 'TaskTimer'
+    app_dir = os.path.join(os.getenv('APPDATA'), profile_name)
+    os.makedirs(app_dir, exist_ok=True)
     return app_dir
 
 
@@ -91,44 +90,74 @@ def extract_spent_time_from_history(history_logs, fallback_date_str=""):
 
 class UpdateCheckerThread(QThread):
     update_found = pyqtSignal(str, str)
+    # Добавляем новый сигнал для передачи ошибки в интерфейс
+    network_error = pyqtSignal(str) 
     
-    def __init__(self, current_version):
+    def __init__(self, current_version, is_beta_channel=False):
         super().__init__()
         self.current_version = current_version
+        self.is_beta_channel = is_beta_channel
         
     def run(self):
-            try:
-                # --- СТАЛО: Используем константу GITHUB_API_URL вместо жесткой строки ---
-                req = urllib.request.Request(GITHUB_API_URL, headers={'User-Agent': 'TaskTimer-App'})
-                with urllib.request.urlopen(req, timeout=5) as response:
-                    data = json.loads(response.read().decode())
-                    tag_name = data.get("tag_name", "")
-                    latest_version = tag_name.lstrip('vV')
-                    current_clean = str(self.current_version).lstrip('vV')
+        try:
+            # Бета-канал сканирует весь список релизов (включая pre-release), стабильный — только /releases/latest
+            if self.is_beta_channel:
+                url = "https://api.github.com/repos/mrTomny/TaskTimer/releases"
+            else:
+                url = "https://api.github.com/repos/mrTomny/TaskTimer/releases/latest"
+                
+            req = urllib.request.Request(url, headers={'User-Agent': 'TaskTimer-App'})
+            # Увеличиваем таймаут, чтобы не отваливалось сразу
+            with urllib.request.urlopen(req, timeout=7) as response:
+                data = json.loads(response.read().decode())
+                
+            # Если это бета, выбираем самый свежий релиз из списка
+            if self.is_beta_channel and isinstance(data, list) and len(data) > 0:
+                release_data = data[0]
+            else:
+                release_data = data
+                
+            tag_name = release_data.get("tag_name", "")
+            latest_version = tag_name.lstrip('vV')
+            current_clean = str(self.current_version).lstrip('vV')
+            
+            if latest_version and latest_version != current_clean:
+                download_url = next((asset.get("browser_download_url") for asset in release_data.get("assets", []) if asset.get("name", "").endswith(".exe")), None)
+                if download_url:
+                    self.update_found.emit(tag_name, download_url)
                     
-                    if latest_version and latest_version != current_clean:
-                        download_url = next((asset.get("browser_download_url") for asset in data.get("assets", []) if asset.get("name", "").endswith(".exe")), None)
-                        if download_url:
-                            self.update_found.emit(tag_name, download_url)
-            except Exception: 
-                pass
+        except urllib.error.URLError as e:
+            # Отлавливаем WinError 10060 и таймауты
+            self.network_error.emit("timeout")
+        except Exception as e: 
+            # Отлавливаем прочие непредвиденные ошибки
+            self.network_error.emit(str(e))
 
 
 def format_time_spent(total_seconds):
-    if not total_seconds:
-        return "0м"
-    hours = total_seconds // 3600
-    minutes = (total_seconds % 3600) // 60
-    if hours > 0:
-        return f"{hours}ч {minutes}м"
-    return f"{minutes}м"
+    """
+    Совместимый фасад над tabs.time_service.
+
+    Само форматирование выполняется в time_service.py.
+    """
+    from tabs.time_service import (
+        format_time_spent as _service_format_time_spent
+    )
+
+    return _service_format_time_spent(total_seconds)
 
 class NotificationService:
-    """Глобальный сервис для воспроизведения звуков из любого места программы"""
+    """Глобальный сервис для воспроизведения звуков и отправки уведомлений из любого места программы"""
     
+    _sound_owner = None
+
     @classmethod
-    def play_sound(cls, sound_type, sound_path, loop=False, base_path=""):
+    def play_sound(cls, sound_type, sound_path, loop=False, base_path="", volume=100, *, owner=None):
         cls.stop_sound()
+        cls._sound_owner = owner
+        if winsound is None:
+            QApplication.beep()
+            return
         play_path = None
         if sound_type == "custom" and os.path.exists(sound_path): 
             play_path = sound_path
@@ -137,9 +166,15 @@ class NotificationService:
             play_path = os.path.join(base_path, "assets", preset_map.get(sound_type, "gong.wav"))
 
         if play_path and os.path.exists(play_path):
+            play_path = os.path.normpath(play_path)
+            
             if play_path.lower().endswith(".mp3"):
                 ctypes.windll.winmm.mciSendStringW("close CustomAlert", None, 0, None)
                 ctypes.windll.winmm.mciSendStringW(f'open "{play_path}" alias CustomAlert', None, 0, None)
+                
+                mci_vol = int((volume / 100) * 1000)
+                ctypes.windll.winmm.mciSendStringW(f"setaudio CustomAlert volume to {mci_vol}", None, 0, None)
+                
                 ctypes.windll.winmm.mciSendStringW(f"play CustomAlert {'repeat' if loop else ''}", None, 0, None)
             else:
                 flags = winsound.SND_FILENAME | winsound.SND_ASYNC
@@ -151,13 +186,59 @@ class NotificationService:
             winsound.PlaySound("SystemAsterisk", flags)
 
     @classmethod
+    def stop_owned_sound(cls, owner):
+        """Do not stop a newer notification that replaced this owner."""
+        if owner is not None and cls._sound_owner is owner:
+            cls.stop_sound()
+
+    @classmethod
     def stop_sound(cls):
+        cls._sound_owner = None
+        if winsound is None:
+            return
         ctypes.windll.winmm.mciSendStringW("stop CustomAlert", None, 0, None)
         ctypes.windll.winmm.mciSendStringW("close CustomAlert", None, 0, None)
         try: 
-            winsound.PlaySound(None, winsound.SND_PURGE)
+            winsound.PlaySound(None, 0)
         except: 
             pass
+
+    @classmethod
+    def show_windows_toast(cls, title, message):
+        """Отправляет нативное Push-уведомление Windows через скрытый вызов PowerShell"""
+        import subprocess
+        
+        # Экранируем спецсимволы для безопасной передачи в скрипт
+        safe_title = title.replace("'", "''").replace('"', '""')
+        safe_message = message.replace("'", "''").replace('"', '""')
+        
+        ps_script = f"""
+        [Windows.UI.Notifications.ToastNotificationManager, Windows.UI.Notifications, ContentType = WindowsRuntime] | Out-Null
+        [Windows.Data.Xml.Dom.XmlDocument, Windows.Data.Xml.Dom, ContentType = WindowsRuntime] | Out-Null
+        $template = @"
+        <toast>
+            <visual>
+                <binding template='ToastText02'>
+                    <text id='1'>{safe_title}</text>
+                    <text id='2'>{safe_message}</text>
+                </binding>
+            </visual>
+        </toast>
+        "@
+        $xml = New-Object Windows.Data.Xml.Dom.XmlDocument
+        $xml.LoadXml($template)
+        $toast = New-Object Windows.UI.Notifications.ToastNotification $xml
+        [Windows.UI.Notifications.ToastNotificationManager]::CreateToastNotifier("TaskTimer").Show($toast)
+        """
+        
+        try:
+            # Запускаем процесс невидимо (без мелькания черного окна консоли)
+            subprocess.Popen(
+                ["powershell", "-NoProfile", "-ExecutionPolicy", "Bypass", "-Command", ps_script], 
+                creationflags=subprocess.CREATE_NO_WINDOW
+            )
+        except Exception as e:
+            log.error(f"Ошибка отправки Windows Toast: {e}")
 
 class ScreenshotService:
     """Глобальный сервис для работы со скриншотами"""
@@ -170,18 +251,16 @@ class ScreenshotService:
         cls._snipper.show()
 
 def calculate_countdown_status(deadline_dt, current_time):
-    """Универсальная функция расчета оставшегося времени для любых карточек"""
-    time_diff = deadline_dt - current_time
-    total_sec = int(time_diff.total_seconds())
-    
-    if total_sec < 0:
-        return "Время вышло!"
-        
-    days, rem = divmod(total_sec, 86400)
-    hours, rem = divmod(rem, 3600)
-    mins, secs = divmod(rem, 60)
-    
-    if days > 0:
-        return f"⏳ {days}д {hours:02d}:{mins:02d}:{secs:02d}"
-    else:
-        return f"⏳ {hours:02d}:{mins:02d}:{secs:02d}"
+    """
+    Совместимый фасад над tabs.time_service.
+    Старые интерфейсы продолжают импортировать функцию
+    из utils.py, но сам расчёт находится в time_service.py.
+    """
+    from tabs.time_service import (
+        calculate_countdown_status as _service_calculate_countdown_status
+    )
+
+    return _service_calculate_countdown_status(
+        deadline_dt,
+        current_time
+    )

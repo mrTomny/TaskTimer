@@ -63,50 +63,65 @@ class CalculatorWindow(QDialog):
 
     def apply_theme(self, palette):
         self.theme_palette = palette
-        bg = palette.get('menu_bg', '#1a1a1a')
-        comp_bg = palette.get('cal_comp_bg', '#2a2a2a')
-        fg = palette.get('menu_fg', '#ffffff')
-        accent = palette.get('in_progress', '#3498db')
-        border = palette.get('version', '#555555')
-        
-        # === ДИНАМИЧЕСКАЯ ФОРМА ===
-        if getattr(self, 'is_modern', False):
-            radius_main = "12px"
-            radius_btn = "22px"  # Овальные кнопки (ровно половина от высоты 45px)
-            radius_input = "15px"
-        else:
-            radius_main = "4px"
-            radius_btn = "4px"   # Прямоугольные строгие кнопки
-            radius_input = "4px"
-        
+
+        bg = palette.get("menu_bg", "#07111f")
+        panel = palette.get("panel_bg", "#0b1728")
+        input_bg = palette.get("input_bg", "#091522")
+        fg = palette.get("menu_fg", "#eef6ff")
+        muted = palette.get("history_fg", "#7f9ab8")
+        accent = palette.get("in_progress", "#229dff")
+        border = palette.get("border", "#1b3854")
+        sel = palette.get("menu_sel", "#12304d")
+
+        radius = "12px" if self.is_modern else "7px"
+        btn_radius = "22px" if self.is_modern else "7px"
+
         self.setStyleSheet(f"""
             QDialog {{
-                background-color: {bg};
+                background: {bg};
                 color: {fg};
             }}
+
             QLineEdit {{
-                background-color: {comp_bg};
+                background: {input_bg};
                 color: {fg};
                 border: 1px solid {border};
-                border-radius: {radius_input};
-                padding: 5px;
+                border-radius: {radius};
+                padding: 8px 12px;
+                selection-background-color: {sel};
+                font-size: 20px;
             }}
+
+            QLineEdit:focus {{
+                border: 1px solid {accent};
+            }}
+
             QPushButton {{
-                background-color: {comp_bg};
+                background: {panel};
                 color: {fg};
                 border: 1px solid {border};
-                border-radius: {radius_btn};
+                border-radius: {btn_radius};
+                font-size: 14px;
+                font-weight: bold;
             }}
+
             QPushButton:hover {{
-                background-color: {accent};
-                color: #ffffff;
+                background: {sel};
+                color: {accent};
                 border-color: {accent};
             }}
+
+            QPushButton:pressed {{
+                background: {accent};
+                color: {bg};
+            }}
+
             QTextBrowser {{
-                background-color: {comp_bg};
-                color: {fg};
+                background: {input_bg};
+                color: {muted};
                 border: 1px solid {border};
-                border-radius: {radius_main};
+                border-radius: {radius};
+                padding: 7px;
             }}
         """)
 

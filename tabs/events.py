@@ -12,6 +12,7 @@ class GlobalEventBus(QObject):
     timer_tick = pyqtSignal()             
     
     # --- Действия контроллера состояний (От UI к Контроллеру) ---
+    action_pause_task = pyqtSignal(object)
     action_start_work = pyqtSignal(object)       
     action_mark_success = pyqtSignal(object)     
     action_complete_task = pyqtSignal(object)    

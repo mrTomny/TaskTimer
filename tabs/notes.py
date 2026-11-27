@@ -13,6 +13,13 @@ class LinkableTextEdit(QTextEdit):
     def __init__(self, *args, **kwargs):
         super().__init__(*args, **kwargs)
         self.setToolTip("Удерживай Ctrl + Клик, чтобы открыть ссылку")
+        self.setAcceptRichText(False)
+        
+    def insertFromMimeData(self, source):
+        if source.hasText():
+            self.insertPlainText(source.text())
+        else:
+            super().insertFromMimeData(source)
 
     def mouseReleaseEvent(self, event):
         super().mouseReleaseEvent(event)
@@ -40,6 +47,7 @@ class NoteEditor(QWidget):
         self.text_edit = LinkableTextEdit()
         self.text_edit.setPlainText(initial_text)
         self.text_edit.setFont(QFont("Segoe UI", 12))
+        self.text_edit.setPlaceholderText("Начните писать заметку...")
         layout.addWidget(self.text_edit)
         self.setLayout(layout)
 
@@ -67,6 +75,9 @@ class NotesManager(QTabWidget):
         super().__init__(parent)
         self.get_notes_cb = get_notes_cb
         self.setFont(QFont("Segoe UI", 11))
+        self.setDocumentMode(True)
+        self.setMovable(True)
+
         self.setTabsClosable(True)
         self.tabCloseRequested.connect(self.delete_note)
         self.tabBarDoubleClicked.connect(self.rename_note)

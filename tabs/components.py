@@ -439,57 +439,133 @@ class SquareMiniPlayer(BaseMiniPlayer):
 
 
 class SnippingWidget(QWidget):
+    """Select a live desktop area; grab pixels only after the overlay is hidden.
+
+    The overlay may cover several monitors for cross-monitor selection, but it
+    never displays a static full-desktop screenshot while the user is dragging.
+    The screenshot callback contract and the Save As workflow are unchanged.
+    """
+
     def __init__(self, client_name, save_dir, on_capture_callback):
         super().__init__()
-        self.client_name, self.save_dir, self.on_capture_callback = client_name, save_dir, on_capture_callback
-        self.setWindowFlags(Qt.WindowType.WindowStaysOnTopHint | Qt.WindowType.FramelessWindowHint | Qt.WindowType.Tool)
-        
+        self.client_name = client_name
+        self.save_dir = save_dir
+        self.on_capture_callback = on_capture_callback
+        self.setWindowFlags(
+            Qt.WindowType.WindowStaysOnTopHint
+            | Qt.WindowType.FramelessWindowHint
+            | Qt.WindowType.Tool
+        )
+        self.setAttribute(Qt.WidgetAttribute.WA_TranslucentBackground, True)
+
         geometry = QRect()
-        for screen in QApplication.screens(): geometry = geometry.united(screen.geometry())
-        self.setGeometry(geometry)
-        
-        self.original_pixmap = QPixmap(geometry.size())
-        painter = QPainter(self.original_pixmap)
         for screen in QApplication.screens():
-            offset = screen.geometry().topLeft() - geometry.topLeft()
-            painter.drawPixmap(offset, screen.grabWindow(0))
-        painter.end()
-        
+            geometry = geometry.united(screen.geometry())
+        self._virtual_geometry = geometry
+        self.setGeometry(geometry)
+
         self.setCursor(Qt.CursorShape.CrossCursor)
-        self.begin = self.end = QPoint()
+        self.setFocusPolicy(Qt.FocusPolicy.StrongFocus)
+        self.begin = QPoint()
+        self.end = QPoint()
         self.is_drawing = False
+        self._completed = False
 
     def paintEvent(self, event):
+        # Paint a translucent overlay over the LIVE desktop, not a frozen pixmap.
         painter = QPainter(self)
-        painter.drawPixmap(self.rect(), self.original_pixmap)
-        painter.fillRect(self.rect(), QColor(0, 0, 0, 120))
+        painter.fillRect(self.rect(), QColor(8, 14, 24, 58))
         if self.is_drawing:
-            rect = QRect(self.begin, self.end).normalized()
-            painter.drawPixmap(rect, self.original_pixmap.copy(rect))
-            pen = QPen(QColor("#00a8ff")); pen.setWidth(2)
-            painter.setPen(pen); painter.setBrush(Qt.BrushStyle.NoBrush)
-            painter.drawRect(rect)
+            rect = QRect(self.begin, self.end).normalized().intersected(self.rect())
+            if rect.width() > 0 and rect.height() > 0:
+                painter.setCompositionMode(QPainter.CompositionMode.CompositionMode_Clear)
+                painter.fillRect(rect, Qt.GlobalColor.transparent)
+                painter.setCompositionMode(QPainter.CompositionMode.CompositionMode_SourceOver)
+                pen = QPen(QColor('#C99578'))
+                pen.setWidth(2)
+                painter.setPen(pen)
+                painter.setBrush(Qt.BrushStyle.NoBrush)
+                painter.drawRect(rect.adjusted(0, 0, -1, -1))
+        painter.end()
 
-    def mousePressEvent(self, event): self.begin = self.end = event.pos(); self.is_drawing = True; self.update()
-    def mouseMoveEvent(self, event): self.end = event.pos(); self.update()
+    def mousePressEvent(self, event):
+        if event.button() != Qt.MouseButton.LeftButton or self._completed:
+            event.ignore()
+            return
+        self.begin = self.end = event.position().toPoint()
+        self.is_drawing = True
+        self.update()
+        event.accept()
+
+    def mouseMoveEvent(self, event):
+        if self.is_drawing:
+            self.end = event.position().toPoint()
+            self.update()
+            event.accept()
+
     def mouseReleaseEvent(self, event):
+        if event.button() != Qt.MouseButton.LeftButton or not self.is_drawing:
+            event.ignore()
+            return
+        self.end = event.position().toPoint()
         self.is_drawing = False
-        rect = QRect(self.begin, self.end).normalized()
+        selection = QRect(self.begin, self.end).normalized().intersected(self.rect())
+        if selection.width() <= 10 or selection.height() <= 10:
+            self._finish(None)
+            return
+        # Hide the *real* overlay before capturing. Windows DWM needs a brief
+        # composition cycle so that the overlay is absent from the saved image.
         self.hide()
-        
+        QTimer.singleShot(150, lambda selection=selection: self._capture_after_hide(selection))
+        event.accept()
+
+    def _capture_after_hide(self, selection):
         file_path_saved = None
-        if rect.width() > 10 and rect.height() > 10:
-            capture = self.original_pixmap.copy(rect)
-            safe_name = re.sub(r'[\\/*?:"<>|]', "", self.client_name).strip() or f"Screenshot_{datetime.now().strftime('%Y%m%d_%H%M%S')}"
-            default_filename = f"{safe_name}.png"
-            target_dir = self.save_dir if (self.save_dir and os.path.exists(self.save_dir)) else ""
-            file_path, _ = QFileDialog.getSaveFileName(self, "Сохранить скриншот", os.path.join(target_dir, default_filename), "Images (*.png *.jpg)")
-            if file_path: capture.save(file_path); file_path_saved = file_path
-        
-        if self.on_capture_callback: self.on_capture_callback(file_path_saved)
+        try:
+            desktop = QPixmap(self._virtual_geometry.size())
+            desktop.fill(Qt.GlobalColor.transparent)
+            painter = QPainter(desktop)
+            try:
+                for screen in QApplication.screens():
+                    offset = screen.geometry().topLeft() - self._virtual_geometry.topLeft()
+                    painter.drawPixmap(offset, screen.grabWindow(0))
+            finally:
+                painter.end()
+
+            capture = desktop.copy(selection)
+            if capture.isNull():
+                raise RuntimeError('Selected screenshot area is empty')
+            safe_name = re.sub(r'[\\/*?:"<>|]', '', self.client_name).strip()
+            if not safe_name:
+                safe_name = f"Screenshot_{datetime.now().strftime('%Y%m%d_%H%M%S')}"
+            default_filename = f'{safe_name}.png'
+            target_dir = self.save_dir if (self.save_dir and os.path.exists(self.save_dir)) else ''
+            file_path, _ = QFileDialog.getSaveFileName(
+                self, 'Сохранить скриншот',
+                os.path.join(target_dir, default_filename),
+                'Images (*.png *.jpg)'
+            )
+            if file_path:
+                if capture.save(file_path):
+                    file_path_saved = file_path
+                else:
+                    raise OSError(f'Unable to save screenshot to: {file_path}')
+        except Exception:
+            logging.getLogger(__name__).exception('Live screenshot capture failed')
+        finally:
+            self._finish(file_path_saved)
+
+    def _finish(self, file_path):
+        if self._completed:
+            return
+        self._completed = True
         self.close()
+        if self.on_capture_callback:
+            self.on_capture_callback(file_path)
 
     def keyPressEvent(self, event):
         if event.key() == Qt.Key.Key_Escape:
-            if self.on_capture_callback: self.on_capture_callback(None)
-            self.close()
+            self._finish(None)
+            event.accept()
+        else:
+            super().keyPressEvent(event)
