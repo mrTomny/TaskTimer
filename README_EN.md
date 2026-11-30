@@ -12,15 +12,15 @@ TaskTimer is a local-first Windows desktop application for tasks, timers, remind
 - Crystal compact task mini-player.
 - Chrona assistant: task summaries, reminders and optional local language model conversation.
 
-> **4.0 status:** public release preparation. Until the 4.0 installer is published, Releases may contain the previous version.
+> **4.0 status:** the installer is listed on the [4.0 release page](https://github.com/mrTomny/TaskTimer/releases/tag/v4.0). The `release/4.0` branch differs from the `v4.0` tag. The exact corresponding source revision and completion of the licensing review require separate confirmation. See [build licensing](docs/BUILD_LICENSING.md).
 
 ## Install
 
-Use the official installer from GitHub Releases once 4.0 is published. The installed program does not require a separate Python installation. Check the release version before downloading.
+The [4.0 release page](https://github.com/mrTomny/TaskTimer/releases/tag/v4.0) lists `TaskTimer_4.0_Setup.exe`. Check the release status and back up existing data before updating. The installed program does not require a separate Python installation. Do not assume the current branch is the exact corresponding source for the published binary.
 
 ## Build from source
 
-Windows and Python 3.12 x64 are required. Clone into the **TaskTimer-4-DEV** directory; the current DEV/TEST isolation checks require that name. On the release preparation branch, use `git clone --branch release/4.0 https://github.com/mrTomny/TaskTimer.git TaskTimer-4-DEV` (after the branch is uploaded). Once 4.0 is merged into main, omit `--branch release/4.0`. See the [Russian README](README.md#запуск-из-исходников) for environment setup, test commands and build instructions. Start with `run.bat --test` to isolate test data; regular mode uses `%APPDATA%\TaskTimer` and may access an existing installation's data.
+Windows and Python 3.12 x64 are required. Clone into the **TaskTimer-4-DEV** directory; the current DEV/TEST isolation checks require that name. Use `git clone --branch release/4.0 https://github.com/mrTomny/TaskTimer.git TaskTimer-4-DEV` to obtain the current 4.0 source branch. The default `main` branch still retains earlier source code. See the [Russian README](README.md#запуск-из-исходников) for environment setup, test commands and build instructions. Start with `run.bat --test` to isolate test data; regular mode uses `%APPDATA%\TaskTimer` and may access an existing installation's data.
 
 Native AI runtime, model files, OAuth credentials and user data are excluded. Cloud features need separate configuration. The source-only build is not necessarily identical to the official installer.
 
@@ -28,7 +28,9 @@ Native AI runtime, model files, OAuth credentials and user data are excluded. Cl
 
 TaskTimer 4.0 Python project code: [GPL-3.0-only](LICENSE). Third-party components retain their licenses. See [third-party notices](THIRD_PARTY_NOTICES.md), [copyright](COPYRIGHT.md) and [contributing](CONTRIBUTING.md).
 
-[Report an issue](https://github.com/mrTomny/TaskTimer/issues) · [Support](SUPPORT.md) · [Changelog](CHANGELOG.md)
+[Community discussions](https://github.com/mrTomny/TaskTimer/discussions) · [Report an issue](https://github.com/mrTomny/TaskTimer/issues) · [Support](SUPPORT.md) · [Changelog](CHANGELOG.md)
+
+If TaskTimer is useful to you, you can star the repository or [support development via YuMoney](https://yoomoney.ru/fundraise/1J6VD9DG74P.260723).
 
 
 ## Build licensing / Лицензии сборки

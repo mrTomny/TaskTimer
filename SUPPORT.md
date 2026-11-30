@@ -1,7 +1,8 @@
 # Поддержка TaskTimer
 
 - [Официальные загрузки](https://github.com/mrTomny/TaskTimer/releases).
-- [Ошибки и предложения](https://github.com/mrTomny/TaskTimer/issues). Укажите версию, ОС и способ воспроизведения, удалив персональные данные и секреты.
+- [Обсуждения, вопросы и идеи](https://github.com/mrTomny/TaskTimer/discussions).
+- [Сообщить об ошибке](https://github.com/mrTomny/TaskTimer/issues). Укажите версию, ОС и способ воспроизведения, удалив персональные данные и секреты.
 - [Добровольно поддержать проект через ЮMoney](https://yoomoney.ru/fundraise/1J6VD9DG74P.260723).
 
 ## Индивидуальная помощь
