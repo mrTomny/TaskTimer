@@ -1,0 +1,28 @@
+THEME = {
+    "id": "dark_fantasy",
+    "name": "Тёмное фэнтези",
+    "description": "Тёмная нейтральная тема TaskTimer.",
+    "category": "base",
+    "clock": "#d4d4d4", "version": "#555555",
+    "history_bg": "#121212", "history_fg": "#b3b3b3",
+    "in_progress": "#8b0000", "expired": "#ff4c4c", "completed": "#404040",
+    "cal_active_bg": "#2a0808", "cal_active_fg": "#e0e0e0",
+    "cal_comp_bg": "#1a1a1a", "cal_comp_fg": "#555555",
+    "menu_bg": "#1a1a1a", "menu_fg": "#c0c0c0", "menu_sel": "#331414",
+    "panel_bg": "#1f1f1f", "panel_alt": "#242424", "input_bg": "#121212",
+    "border": "#3d3d3d", "border_strong": "#555555",
+    "hover_bg": "#2a2222", "pressed_bg": "#331414",
+    "accent_secondary": "#7a5cff", "warning": "#d6a11e",
+    "success": "#4caf50", "danger": "#ff4c4c",
+    "timer_track": "#2c2c2c", "timer_glow": "#8b0000",
+    "disabled_bg": "#1a1a1a",
+    "disabled_fg": "#555555",
+    "disabled_border": "#333333",
+
+    "status_waiting": "#7a5cff",
+    "status_working": "#4caf50",
+    "status_expired": "#ff4c4c",
+    "status_completed": "#404040",
+
+    "text_on_accent": "#ffffff",
+}

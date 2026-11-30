@@ -1,0 +1,11 @@
+{
+  "inventory_sha256": "",
+  "reviewed_by": "",
+  "source_url": "",
+  "dependency_licenses_and_notices": false,
+  "native_binary_provenance_and_redistribution": false,
+  "corresponding_source_and_lgpl_requirements": false,
+  "assets_and_model_terms": false,
+  "installer_tool_and_release_source_match": false,
+  "build_only_without_notice": {}
+}

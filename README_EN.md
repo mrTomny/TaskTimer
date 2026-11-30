@@ -1,32 +1,38 @@
 # TaskTimer 4.0 — TOMNY LABS
 
-**Your time. Your tasks. Your control.**
+![TaskTimer](assets/TaskTimer.png)
 
-[Русский](README.md) · [Current 4.0 source](https://github.com/mrTomny/TaskTimer/tree/release/4.0) · [Release 4.0](https://github.com/mrTomny/TaskTimer/releases/tag/v4.0) · [Discussions](https://github.com/mrTomny/TaskTimer/discussions)
+[Русский](README.md) · **English** · [Downloads](https://github.com/mrTomny/TaskTimer/releases)
 
-TaskTimer is a local-first Windows desktop application for tasks, timers, deadlines and personal notes.
+TaskTimer is a local-first Windows desktop application for tasks, timers, reminders and personal notes. It is designed for engineers, support specialists and freelancers.
 
-The first test version was created on July 22, 2026, to combine several everyday work tools into one application. The author has used TaskTimer in daily work since August 14, 2026.
-
-> The current 4.0 source and documentation are on [release/4.0](https://github.com/mrTomny/TaskTimer/tree/release/4.0); `main` retains earlier source code. The 4.0 release page lists an installer. The exact corresponding source revision and completion of the licensing review require separate confirmation. See [build licensing](https://github.com/mrTomny/TaskTimer/blob/release/4.0/docs/BUILD_LICENSING.md).
-
-## Features
-
-- Tasks, deadlines, priorities, timers, checklists and notes.
-- Calendar, archive, analytics, backups and undo/redo for supported operations.
+- Tasks, deadlines, priorities, checklists and timers.
+- Calendar, archive, analytics, templates and notes.
+- Undo/redo for supported operations, local storage and backups.
 - Crystal compact task mini-player.
-- Chrona assistant with task summaries, reminders and optional local model conversation.
+- Chrona assistant: task summaries, reminders and optional local language model conversation.
 
-## Documentation and community
+> **4.0 status:** the installer is listed on the [4.0 release page](https://github.com/mrTomny/TaskTimer/releases/tag/v4.0). The default `main` branch contains the current 4.0 source and differs from the `v4.0` tag. The exact corresponding source revision and completion of the licensing review require separate confirmation. See [build licensing](docs/BUILD_LICENSING.md).
 
-[English build documentation](https://github.com/mrTomny/TaskTimer/blob/release/4.0/README_EN.md) · [User manual (Russian)](https://github.com/mrTomny/TaskTimer/blob/release/4.0/USER_MANUAL.md) · [Changelog](https://github.com/mrTomny/TaskTimer/blob/release/4.0/CHANGELOG_V4.md) · [Report an issue](https://github.com/mrTomny/TaskTimer/issues) · [Support](https://github.com/mrTomny/TaskTimer/blob/release/4.0/SUPPORT.md)
+## Install
 
-Back up existing data before updating and use the isolated TEST profile for development.
+The [4.0 release page](https://github.com/mrTomny/TaskTimer/releases/tag/v4.0) lists `TaskTimer_4.0_Setup.exe`. Check the release status and back up existing data before updating. The installed program does not require a separate Python installation. Do not assume the current branch is the exact corresponding source for the published binary.
 
-## License and support
+## Build from source
 
-The Python project code in the 4.0 branch is [GPL-3.0-only](https://github.com/mrTomny/TaskTimer/blob/release/4.0/LICENSE). Third-party components retain their own licenses. This statement concerns 4.0, not the earlier code in `main`.
+Windows and Python 3.12 x64 are required. Clone into the **TaskTimer-4-DEV** directory; the current DEV/TEST isolation checks require that name. Use `git clone --branch main https://github.com/mrTomny/TaskTimer.git TaskTimer-4-DEV` to obtain the current 4.0 source. The `release/4.0` branch is retained for existing links; previous Git history remains accessible. See the [Russian README](README.md#запуск-из-исходников) for environment setup, test commands and build instructions. Start with `run.bat --test` to isolate test data; regular mode uses `%APPDATA%\TaskTimer` and may access an existing installation's data.
 
-If the project is useful to you, please consider starring the repository or [supporting development via YuMoney](https://yoomoney.ru/fundraise/1J6VD9DG74P.260723).
+Native AI runtime, model files, OAuth credentials and user data are excluded. Cloud features need separate configuration. The source-only build is not necessarily identical to the official installer.
 
-**TOMNY LABS**
+## License
+
+TaskTimer 4.0 Python project code: [GPL-3.0-only](LICENSE). Third-party components retain their licenses. See [third-party notices](THIRD_PARTY_NOTICES.md), [copyright](COPYRIGHT.md) and [contributing](CONTRIBUTING.md).
+
+[Community discussions](https://github.com/mrTomny/TaskTimer/discussions) · [Report an issue](https://github.com/mrTomny/TaskTimer/issues) · [Support](SUPPORT.md) · [Changelog](CHANGELOG.md)
+
+If TaskTimer is useful to you, you can star the repository or [support development via YuMoney](https://yoomoney.ru/fundraise/1J6VD9DG74P.260723).
+
+
+## Build licensing / Лицензии сборки
+
+See [Build licensing](docs/BUILD_LICENSING.md) and [Chrona model notices](docs/CHRONA_MODELS.md). Local test builds may report `REVIEW_REQUIRED`; public distribution requires completed review and corresponding source.

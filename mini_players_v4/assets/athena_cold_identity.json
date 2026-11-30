@@ -1,0 +1,109 @@
+{
+  "tool": "built-in image_gen",
+  "approval": "User approved portrait and expanded-dialog previews before integration on 2026-11-15.",
+  "prompts": {
+    "avatar": "Use case: identity-preserve. Asset type: square assistant avatar, final runtime resource. Image 1 is the EDIT TARGET existing square Athena avatar. Image 2 is the approved exact Cold Athena identity reference. Replace the cyberpunk face of image 1 entirely with a close-up of the same adult Cold Athena woman from image 2: identical cool gray-blue eyes, calm analytical expression, dark wavy hair with silver strands, gold laurel and sapphire forehead jewelry, natural face proportions. Head and upper shoulders fill the square just like image 1, face large and centered for tiny circular chat avatars. Preserve her identity and black/gold gown; thoughtful hand can be cropped outside frame. No headphones, no cybernetic armor, no logos, no text, no frame. Fine illustration rendering and subtle amethyst edge light consistent with image 2, dark graphite-purple background. Square high resolution, clean edges, readable at 30px. True transparent background where any empty space exists around hair.",
+    "orb": "Use case: compositing / identity-preserve. Asset type: final compact desktop assistant orb. Image 1 is the EDIT TARGET current orb artwork, original aspect ratio 174:168. Image 2 is the approved Cold Athena identity reference. Change ONLY the woman's portrait inside the existing purple/copper luminous circular frame. Insert a close-up of the exact same adult Cold Athena from image 2 with matching face, cool gray-blue eyes, dark wavy silver-stranded hair and gold/sapphire forehead jewels. Keep all circle geometry, center, ring widths, outer square aspect ratio, graphite surroundings and vivid purple/copper edge glow exactly as image 1. No headset or cybernetic suit. Face stays within the ring, large enough for tiny orb. No text, no extra UI or adornments. High resolution at same 174:168 aspect ratio, transparent outer background, preserve circular rim.",
+    "capsule": "Use case: compositing / identity-preserve. Asset type: final narrow desktop assistant capsule artwork. Image 1 is the EDIT TARGET current pill UI, original canvas aspect 452:93 (very wide and short). Image 2 is the exact approved Cold Athena identity. Change ONLY woman's face inside LEFT circular portrait: same Cold Athena as image 2, gray-blue eyes, black wavy silver-stranded hair and gold/sapphire jewelry, no headset/cybernetic armor. Everything else must stay exactly like image 1: original pill silhouette, circular left portrait diameter and center, title 'Эйра', subtitle 'Готова к работе', purple waveform in middle, pin and X upper right, round chat button lower right. Keep all control positions and exact narrow 452:93 aspect ratio; never widen portrait or heighten UI. Match original dark graphite/plum and copper/amethyst rim. High resolution faithful edit; transparent outside pill. One pill only, no presentation sheet, no extra labels. The whole pill fits canvas with same margins as original.",
+    "overview": "Use case: compositing / identity-preserve. Asset type: final compact desktop assistant overview artwork. Image 1 is the EDIT TARGET existing mini UI original aspect455:240. Image 2 is the approved Cold Athena portrait to insert. Replace ONLY cyberpunk woman's portrait on left with same Cold Athena from image2: matching face/coolgrayblue eyes/black wavy silver-stranded hair/gold and sapphire jewels/black gold gown, thoughtful hand at chin if it fits. Preserve original portrait strip width; never obscure existing cards or input. Keep exact original aspect ratio455:240, window corners and border, all icon/control/text rectangles unchanged, heading 'Эйра', date subtitle, three task cards, bottom input, pin/settings/X at original centers. Dark graphite/plum UI, original copper/purple rim. No headset, no cyber armor. No added controls or enlarged areas, no external caption/frame. True transparent outside rounded window. High resolution faithful identity substitution with existing UI geometry unchanged.",
+    "portrait": "Use case: identity-preserve. Asset type: PREVIEW ONLY high-resolution assistant character cutout; not an app installation. Reference image: the supplied four-panel Athena concept sheet. Use EXCLUSIVELY the woman in the THIRD panel labelled '3 Холодная Афина'. Preserve her recognizable face, dark wavy long hair with subtle silver streaks, cool blue-gray eyes, delicate gold/blue forehead jewel, black draped gown with fine gold botanical filigree, elegant gold earrings and calm, strict, intellectual expression. Do not borrow the blonde hair or science-fiction headset/robotic suit from the other panels. Create one adult Cold Athena, waist-up 2:3 vertical portrait, thoughtful three-quarter pose with one relaxed hand resting lightly near her chin as in the reference, the other hand naturally low/out of frame. Her eyes meet the viewer calmly; analytical and approachable, no aggressive expression. Detailed premium fantasy illustration matching the third panel's face and costume, exceptionally clean face and natural anatomy, crisp hair silhouette, soft cool slate-blue key light with very restrained amethyst edge light to match a graphite/purple desktop assistant. Main face is large enough for a small avatar while shoulders and upper costume remain visible. Center the head and leave a modest margin around the hair and elbow; all essential facial/hair/hand features inside the canvas. Genuinely transparent background, no columns/books/animals behind her, no circular frame, no UI, no text, no label, no number, no watermark. This is a faithful character adaptation of ONLY the third Cold Athena concept, not a different cyberpunk woman. High native resolution portrait, no enlargement artifacts.",
+    "dialog": "Use case: compositing / identity-preserve. PREVIEW MOCKUP ONLY, not installation. Image 1 is the EDIT TARGET: the existing compact expanded Eira dialogue mini-player. Image 2 is the exact new Cold Athena character to insert. Replace only the cyberpunk woman's portrait on the LEFT of image 1 with the dark-haired black-and-gold Cold Athena from image 2, preserving her face, gray-blue eyes, gold/blue hair jewels and thoughtful hand-near-chin pose. Adapt/crop the upper-body portrait to fit strictly within the ORIGINAL portrait area behind existing controls. Keep the original mini-player's outer aspect ratio (662:379), window boundaries, rounded corners, compact dimensions, left icon rail, purple/copper border, header, chat area, buttons, input strip and control positions. Do not enlarge the portrait region, window or chat controls. No headphones or cybernetic armor on the new character. Give her a restrained cool amethyst rim light so she fits the purple/graphite interface; black gown with delicate gold ornament remains visible. Preserve all interface geometry and existing styling, portrait stays behind the chat/input elements and never obstructs icons or message text. Keep title 'Эйра'; use neutral subtitle 'Локальный помощник'. Keep UI typography clean Russian. No design-sheet heading, no external caption, no extra frame, no decorative new controls, no extra characters, no text over the portrait. Render one finished high-resolution mockup of the same existing mini-player with only this character substitution. Transparent outside the rounded window. This mockup will be shown for the user's approval before any character asset is replaced in the application."
+  },
+  "assets": {
+    "athena_avatar.png": {
+      "size": [
+        512,
+        512
+      ],
+      "sha256": "f2fc3fbbbc895dfd067f11b0f10a09d6a965f777c4a15db67d462661c1c7bf14",
+      "master": "cold_masters/athena_avatar.png",
+      "master_size": [
+        1254,
+        1254
+      ],
+      "master_sha256": "357827cc99718e3af4bf078e4346e4b112e2acb86d74888671502f87eb0a4566",
+      "export_rect": [
+        0,
+        0,
+        1254,
+        1254
+      ]
+    },
+    "athena_orb.png": {
+      "size": [
+        174,
+        168
+      ],
+      "sha256": "e6cda7bf2d4867d2d10a9ad14ce2b56e856fae4c16ae8cd2b52493ecfb43a8f7",
+      "master": "cold_masters/athena_orb.png",
+      "master_size": [
+        1277,
+        1232
+      ],
+      "master_sha256": "060af7c08cbaf5825d40fba95c1ebf4a024ed5b8dc2231f936db5de950680ddc",
+      "export_rect": [
+        0,
+        0,
+        1277,
+        1232
+      ]
+    },
+    "athena_capsule.png": {
+      "size": [
+        452,
+        93
+      ],
+      "sha256": "dda88bd6aaeafb2d984997d58b47a6298541d6a09f571c6d3ee1b783674f825f",
+      "master": "cold_masters/athena_capsule.png",
+      "master_size": [
+        2169,
+        725
+      ],
+      "master_sha256": "fbd484655ca66de02ca26d84079632e57f124abc1c5a331231865223b8c076ab",
+      "export_rect": [
+        0,
+        139,
+        2169,
+        446
+      ]
+    },
+    "athena_overview.png": {
+      "size": [
+        455,
+        240
+      ],
+      "sha256": "90287bbdab684397720a3bb54163e597b05e0bad9131363623f74dd4d4e655e8",
+      "master": "cold_masters/athena_overview.png",
+      "master_size": [
+        1727,
+        911
+      ],
+      "master_sha256": "7c6effc4f15ce904f289df744089679ee930ddc7ae9d3c6bbbfdb82bf44992c8",
+      "export_rect": [
+        0,
+        0,
+        1727,
+        911
+      ]
+    },
+    "athena_dialog.png": {
+      "size": [
+        662,
+        379
+      ],
+      "sha256": "7d7436aff7f778dacbaec347a25fed750add5ac602e9e888e5579010cae9aed5",
+      "master": "cold_masters/athena_dialog.png",
+      "master_size": [
+        1658,
+        949
+      ],
+      "master_sha256": "d0c1e854a32bd29d30889c7ecfd4c2d494f38f7f046af3105556a78aaead12e2",
+      "export_rect": [
+        0,
+        0,
+        1658,
+        949
+      ]
+    }
+  }
+}
