@@ -1,0 +1,13 @@
+name: Предложение / Feature request
+description: Предложить улучшение TaskTimer
+body:
+  - type: textarea
+    id: problem
+    attributes:
+      label: Какую задачу нужно решить?
+    validations:
+      required: true
+  - type: textarea
+    id: idea
+    attributes:
+      label: Предлагаемое решение
